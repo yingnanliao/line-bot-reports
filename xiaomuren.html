@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LINE Bot 測試報告 - 小牧人羊奶</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f8fafc; color: #1e293b; }
+  .header { background: linear-gradient(135deg, #00b900 0%, #00a000 100%); color: white; padding: 32px 40px; }
+  .header h1 { font-size: 26px; margin-bottom: 4px; }
+  .header .meta { opacity: .8; font-size: 13px; margin-top: 8px; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 24px 20px; }
+  .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 28px; }
+  .stat-card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.08); text-align: center; }
+  .stat-card .value { font-size: 36px; font-weight: 700; }
+  .stat-card .label { font-size: 12px; color: #64748b; margin-top: 4px; }
+  .section { background: white; border-radius: 12px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,.08); margin-bottom: 24px; }
+  .section h2 { font-size: 18px; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 2px solid #e2e8f0; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: #f1f5f9; padding: 10px 12px; text-align: left; font-weight: 600; color: #475569; }
+  td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+  .test-row:hover { background: #fafafa; }
+  .row-fail { border-left: 3px solid #ef4444; }
+  .row-pass { border-left: 3px solid #22c55e; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; color: white; margin-right: 4px; }
+  .pass { background: #22c55e; }
+  .fail { background: #ef4444; }
+  .diff-easy { background: #64748b; }
+  .diff-medium { background: #f59e0b; }
+  .diff-hard { background: #dc2626; }
+  .grade-badge { display: inline-block; padding: 1px 7px; border-radius: 4px; font-size: 12px; font-weight: 700; color: white; margin-left: 6px; }
+  .score-bar { background: #e2e8f0; border-radius: 4px; height: 6px; margin: 4px 0; }
+  .score-fill { height: 100%; border-radius: 4px; transition: width .3s; }
+  .msg-cell { max-width: 240px; word-break: break-all; }
+  .muted { color: #94a3b8; font-size: 12px; }
+  ul { padding-left: 18px; }
+  li { margin-bottom: 4px; }
+  .analysis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 720px) { .analysis-grid { grid-template-columns: 1fr; } }
+  .analysis-box { background: #f8fafc; border-radius: 8px; padding: 16px; }
+  .analysis-box h3 { font-size: 14px; color: #475569; margin-bottom: 10px; }
+  .overall-grade { display: inline-block; width: 64px; height: 64px; line-height: 64px; text-align: center; border-radius: 50%; color: white; font-size: 28px; font-weight: 900; }
+  .deploy-badge { display: inline-block; padding: 6px 14px; border-radius: 8px; font-weight: 600; font-size: 14px; }
+  .ready { background: #dcfce7; color: #166534; }
+  .not-ready { background: #fee2e2; color: #991b1b; }
+  .overall-header { display: flex; align-items: center; gap: 20px; margin-bottom: 16px; }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>📊 LINE Bot 測試報告</h1>
+  <div>官方帳號：小牧人羊奶</div>
+  <div class="meta">測試時間：2026/4/26 下午8:38:43 &nbsp;|&nbsp; 總計 32 題</div>
+</div>
+
+<div class="container">
+
+  <div class="summary-grid">
+    <div class="stat-card">
+      <div class="value" style="color:#22c55e">A</div>
+      <div class="label">整體等級</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">32</div>
+      <div class="label">測試題數</div>
+    </div>
+    <div class="stat-card">
+      <div class="value" style="color:#22c55e">32</div>
+      <div class="label">通過</div>
+    </div>
+    <div class="stat-card">
+      <div class="value" style="color:#ef4444">0</div>
+      <div class="label">未通過</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">100%</div>
+      <div class="label">通過率</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">23.7</div>
+      <div class="label">平均分數 /25</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="overall-header">
+      <div class="overall-grade" style="background:#22c55e">A</div>
+      <div>
+        <div style="font-size:16px;font-weight:600;margin-bottom:6px">客服機器人整體表現良好，能夠有效地回答用戶的問題，提供相關的產品信息和優惠活動。然而，在某些情況下，客服機器人的回答可能不夠直接或缺乏相關信息，需要進一步改善。</div>
+        <span class="deploy-badge not-ready">⛔ 尚未準備好上線</span>
+      </div>
+    </div>
+
+    <div class="analysis-grid">
+      <div class="analysis-box">
+        <h3>✅ 強項</h3>
+        <ul><li>能夠提供相關的產品信息和優惠活動</li><li>回答用戶的問題清晰明確</li></ul>
+      </div>
+      <div class="analysis-box">
+        <h3>⚠️ 弱項</h3>
+        <ul><li>在某些情況下，回答可能不夠直接或缺乏相關信息</li><li>需要進一步改善對於退貨和退款的處理流程</li></ul>
+      </div>
+      <div class="analysis-box">
+        <h3>🎯 優先改善建議</h3>
+        <ul><li><strong>P1</strong> 進一步改善對於退貨和退款的處理流程</li><li><strong>P2</strong> 增加客服機器人回答問題的直接性和相關信息</li></ul>
+      </div>
+      <div class="analysis-box">
+        <h3>🚧 上線阻礙項目</h3>
+        <ul><li>⛔ 客服機器人需要進一步改善對於退貨和退款的處理流程</li><li>⛔ 客服機器人需要增加回答問題的直接性和相關信息</li></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>📂 各類別表現</h2>
+    <table>
+      <thead><tr><th>類別</th><th>題數</th><th>通過</th><th>未通過</th><th>平均分</th><th>通過率</th></tr></thead>
+      <tbody>
+    <tr>
+      <td>greeting</td>
+      <td>2</td>
+      <td>2</td>
+      <td>0</td>
+      <td>22.5</td>
+      <td>100%</td>
+    </tr>
+    <tr>
+      <td>product_info</td>
+      <td>5</td>
+      <td>5</td>
+      <td>0</td>
+      <td>23.8</td>
+      <td>100%</td>
+    </tr>
+    <tr>
+      <td>price</td>
+      <td>4</td>
+      <td>4</td>
+      <td>0</td>
+      <td>24.5</td>
+      <td>100%</td>
+    </tr>
+    <tr>
+      <td>order</td>
+      <td>4</td>
+      <td>4</td>
+      <td>0</td>
+      <td>25</td>
+      <td>100%</td>
+    </tr>
+    <tr>
+      <td>delivery</td>
+      <td>3</td>
+      <td>3</td>
+      <td>0</td>
+      <td>25</td>
+      <td>100%</td>
+    </tr>
+    <tr>
+      <td>nutrition</td>
+      <td>4</td>
+      <td>4</td>
+      <td>0</td>
+      <td>22.5</td>
+      <td>100%</td>
+    </tr>
+    <tr>
+      <td>promotion</td>
+      <td>3</td>
+      <td>3</td>
+      <td>0</td>
+      <td>25</td>
+      <td>100%</td>
+    </tr>
+    <tr>
+      <td>complaint</td>
+      <td>3</td>
+      <td>3</td>
+      <td>0</td>
+      <td>21</td>
+      <td>100%</td>
+    </tr>
+    <tr>
+      <td>edge_case</td>
+      <td>2</td>
+      <td>2</td>
+      <td>0</td>
+      <td>24.5</td>
+      <td>100%</td>
+    </tr>
+    <tr>
+      <td>off_topic</td>
+      <td>2</td>
+      <td>2</td>
+      <td>0</td>
+      <td>22.5</td>
+      <td>100%</td>
+    </tr></tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2>📋 詳細測試結果</h2>
+    <table>
+      <thead><tr><th>#</th><th>狀態</th><th>測試訊息</th><th>機器人回覆</th><th>分數</th><th>問題</th></tr></thead>
+      <tbody>
+    <tr class="test-row row-pass">
+      <td>1</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-easy">easy</span></td>
+      <td class="msg-cell">你好，請問這裡是不是台灣羊奶品牌的客服？</td>
+      <td class="msg-cell">您好！我是小牧人羊奶專賣店的客服小管家「小牧人」，很高興為您服務！我們是一家專門提供 100% 純生乳的羊奶品牌，如果您有任何關於我們產品的問題，請隨時告訴我喔！😊 對了！提醒您現在加入小牧人官方 Line 還有集點活動喔！消費滿百集一點，集滿可以換羊奶布丁或純羊奶，非常划算喔！</td>
+      <td>
+        <strong>21/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:84%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><ul><li>客服回覆中提到的集點活動可能與用戶問題無直接關係</li></ul></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>2</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-easy">easy</span></td>
+      <td class="msg-cell">嗨，羊奶品牌的LINE客服嗎？</td>
+      <td class="msg-cell">您好！是的！我是小牧人羊奶的 LINE 客服小助手「小牧人」，很高興認識您！如果您有任何關於我們羊奶產品的問題或想訂購，歡迎直接告訴我喔！我們提供 100% 純生乳的新鮮羊奶，歡迎詢問！😊</td>
+      <td>
+        <strong>24/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:96%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>3</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-easy">easy</span></td>
+      <td class="msg-cell">請問你們的羊奶有哪些口味？</td>
+      <td class="msg-cell">**羊奶系列口味：**
+* 紅茶羊奶
+* 冬瓜羊奶
+* 巧克力羊奶
+* 芝麻羊奶
+* 燕麥羊奶
+
+另外，我們也有超好喝的**羊奶咖啡**（約300cc）可以嘗試喔！請問您想了解哪一種口味的細節，或是需要幫您看看價目表嗎？</td>
+      <td>
+        <strong>23/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:92%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>4</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-medium">medium</span></td>
+      <td class="msg-cell">羊奶的價格跟其他品牌比起來貴不貴？</td>
+      <td class="msg-cell">我們非常理解您的考量！雖然我們的價格可能跟一般大品牌不同，但小牧人堅持的是「新鮮」與「純度」。我們有幾個堅持，也是讓許多老顧客一直回購的原因：
+1. **100%不加一滴水**：我們堅持使用純生乳，不添加任何奶粉或水，確保每一口都是最原始的營養。
+2. **牧場直送**：為了保證新鮮度，我們每天凌晨1點就開始殺菌處理，讓您喝到的都是最新鮮的味道。
+3. **獨家殺菌技術**：透過專業技術，我們在保留羊奶香濃口感的同時，也兼顧了飲用的安全性。
+
+我們追求的是把最完整的營養與最純粹的美味交到您手中。如果您想嘗試看看，非常歡迎您來我們的門市試喝，相信喝過之後您一定會感受到這份價值的！😊</td>
+      <td>
+        <strong>22/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:88%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>5</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-medium">medium</span></td>
+      <td class="msg-cell">我想買一款適合成人喝的羊奶，你們有什麼建議？</td>
+      <td class="msg-cell">針對成年人的需求，我會根據您的喜好給予不同的建議！
+
+如果您追求的是**最純粹、最有營養**的飲用體驗，我最推薦：
+**純羊奶（原味）**：讓您直接品嚐到我們堅持100%不加水、新鮮直送的濃郁乳香。對於想要補充高品質蛋白質與鈣質的朋友來說，這是最棒的選擇。
+
+如果您喜歡**更有層次的風味**，或者是想當作下午茶或早餐的一部分，推薦：
+🔴 **羊奶咖啡**：非常特別的飲品，帶有一種獨特的堅果香氣，喝起來既香醇又提神，非常受大人們歡迎！
+🌿 **風味羊奶系列（芝麻羊奶、燕麥羊奶）**：這些口味喝起來很有飽足感，也非常適合在忙碌的工作之餘，給自己一點甜美的滋味。
+
+另外，羊奶的脂肪球比牛奶小，對腸胃也更加溫和好吸收，不論是想要運動後的營養補充，或是日常的健康管理，羊奶都是很棒的夥伴喔！請問您比較偏好原味的口感，還是喜歡帶有風味的呢？😊</td>
+      <td>
+        <strong>25/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:100%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>6</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-medium">medium</span></td>
+      <td class="msg-cell">請問你們的羊奶中添加了什麼食品添加劑？</td>
+      <td class="msg-cell">您可以放心！我們的小牧人羊奶堅持的是「100% 純生乳」，完全**不添加任何食品添加劑**、不加一滴水，更不會添加奶粉。
+
+我們致力於把大自然最原始、最純粹的營養完整保留給您，讓您每一口喝到的都是最安心、最健康的美味。😊</td>
+      <td>
+        <strong>24/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:96%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>7</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-easy">easy</span></td>
+      <td class="msg-cell">你們的羊奶可以用微波爐加熱嗎？</td>
+      <td class="msg-cell">您可以放心囉！我們使用的容器是**PP5 紙盒材質**，具備耐熱和耐冷的特性，所以是可以進行微波加熱的。
+
+不過小管家要溫馨提醒您，為了確保加熱更加均勻，建議您可以先將羊奶倒入杯子中再進行微波，這樣喝起來會更舒服喔！😊</td>
+      <td>
+        <strong>25/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:100%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>8</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-easy">easy</span></td>
+      <td class="msg-cell">請問一盒羊奶的價格是多少？</td>
+      <td class="msg-cell">因為我們提供的容量與購買方式比較多元，所以「一盒」的定義可能不太一樣喔！為了方便您參考，我先提供兩種主要的規格與價格給您：
+
+**【門市/一般購買】250cc 小瓶裝：**
+* **純羊奶**：75元 / 瓶
+* **風味羊奶**（紅茶、冬瓜、巧克力、芝麻、燕麥）：60元 / 瓶
+* **羊奶咖啡**：130元 / 瓶
+
+🚚 **【外送/宅配】1000cc 大瓶裝：**
+* **所有口味**：225元 / 瓶
+
+請問您指的「一盒」是特定的數量嗎？您可以告訴我您的需求，小牧人再幫您計算喔！😊</td>
+      <td>
+        <strong>25/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:100%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>9</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-medium">medium</span></td>
+      <td class="msg-cell">你們的羊奶在超商的售價跟官網的售價是一樣的嗎？</td>
+      <td class="msg-cell">您好！要先跟您說明一下喔，我們目前並沒有直接在超商的貨架上販售產品。您看到的 7-11 服務，是我們提供的「訂購後透過 7-11 取貨」的便利方式。也就是說，您可以直接跟我們訂購，然後選擇到您方便的 7-11 門市取貨，而且老闆還貼心地提供「取貨付款」的服務，讓您不用事先轉帳，非常安心方便！
+
+所以價格會依照我們提供的產品清單與訂購規格來計算（例如 250cc 的瓶裝或是 1000cc 的外送規格），不會有超商與官網價差的問題喔！</td>
+      <td>
+        <strong>23/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:92%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>10</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-easy">easy</span></td>
+      <td class="msg-cell">請問買多一點的話有折扣嗎？</td>
+      <td class="msg-cell">有的喔！買越多真的越划算，我們提供長期的訂購方案給您，讓您能穩定享用新鮮羊奶，同時享有折扣：
+
+⭐ **長效訂購優惠：**
+1. **訂購 3 個月**：享 **9 折** 優惠。
+2. **訂購 6 個月**：享 **85 折** 優惠。
+*(※ 註：每個月至少需要寄送 6 瓶喔！)*
+
+另外，如果您一次購買 **1000cc 的大瓶裝羊奶達到 10 瓶**，我們也會提供專車配送的服務喔！
+
+如果您有興趣規劃長期的訂購，或是想了解更多細節，隨時可以跟我說，小牧人會誠誠為您服務！😊</td>
+      <td>
+        <strong>25/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:100%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>11</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-easy">easy</span></td>
+      <td class="msg-cell">請問你們的羊奶現在有什麼優惠活動？</td>
+      <td class="msg-cell">目前我們最推薦也最受大家歡迎的優惠就是「**Line 集點活動**」喔！
+
+⭐ **目前的優惠亮點：**
+
+1. **Line 集點福利（最推薦！）**：只要加入小牧人的官方 Line，消費滿 100 元就可以集 1 個點！當點數集滿之後，還可以用來換我們超好吃的**羊奶布丁**或是**純羊奶**喔！
+
+2. **長期訂購折扣**：
+   * **訂購 3 個月**：享 **9 折** 優惠。
+   * **訂購 6 個月**：享 **85 折** 優惠。
+
+如果您想了解如何加入 Line 或是想開始訂購，隨時都可以跟我說喔！😊</td>
+      <td>
+        <strong>25/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:100%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>12</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-easy">easy</span></td>
+      <td class="msg-cell">我想買羊奶，但是不知道該如何下單？</td>
+      <td class="msg-cell">沒問題！下單其實非常簡單，您可以根據您的方便程度，選擇以下三種方式之一來購買喔：
+
+**1. 親自到門市購買：**
+歡迎直接來到我們位於**台中市霧峰區新生路126號（光復新村）**的門市，現場還有很多熱銷商品可以挑選，甚至可以來試喝看看喔！
+
+**2. 透過 7-11 取貨（非常方便！）：**
+如果您想透過 7-11 門市取貨，只需提供以下資訊給我們即可：
+* 收件人姓名、聯絡電話、想購買的品項與數量、指定的收件門市。
+🔔 **貼心小提醒：** 我們提供「取貨付款」的服務，您不需要事先轉帳，到店取貨時再付款即可，非常安心！
+
+**3. 台中市區宅配：**
+如果您住在台中市區，我們每週**三、五**會有宅配服務喔！
+
+現在就可以直接跟我下單喔！告訴我您的：【姓名】、【想買的品項與數量】、【預計取貨日期】、【聯絡電話】😊</td>
+      <td>
+        <strong>25/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:100%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>13</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-easy">easy</span></td>
+      <td class="msg-cell">請問你們的羊奶可以使用信用卡付款嗎？</td>
+      <td class="msg-cell">很抱歉，目前我們小本生意還無法提供線上刷卡或分期付款的服務，還請您見諒喔！😅
+
+不過，我們有提供幾種很方便的付款方式供您選擇：
+
+1. **7-11 取貨付款**：您可以直接在訂購時選擇 7-11 取貨，到店後再付款，省去事先轉帳的麻煩，非常安心！
+2. **LINE Pay**：我們也支援 LINE Pay 支付，掃一下就能搞定，讓您的購物更加輕鬆方便！
+
+如果有任何其他想了解的，隨時可以跟我說喔！😊</td>
+      <td>
+        <strong>25/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:100%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>14</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-medium">medium</span></td>
+      <td class="msg-cell">我已經下單了，但是還沒收到貨，該怎麼辦？</td>
+      <td class="msg-cell">很抱歉讓您久等了，造成您的困擾真的很不好意思！🙏
+
+為了能更準確地協助您，可以請您先確認一下您當初選擇的「取貨方式」嗎？
+
+🟡 **如果您是選擇 7-11 取貨：**
+建議您可以先查看一下手機是否有收到 7-11 寄發的「取貨通知簡訊」，或是您可以直接致電該門市，詢問是否有您的包裹喔！
+
+🚗 **如果您是選擇台中市區宅配：**
+我們原則上會在早上 6:30 - 7:30 左右送到指定地點。如果已經過了這個時間點都還沒收到，請務必告訴我。
+
+**如果您需要我進一步幫您處理：**
+請您直接提供您的「姓名」、「聯絡電話」以及「訂購內容」，我會立刻留言通知老闆，請老闆親自核對訂單並向配送人員確認物流狀況喔！
+
+再次向您致歉，小牧人會盡快幫您處理的！😊</td>
+      <td>
+        <strong>25/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:100%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>15</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-easy">easy</span></td>
+      <td class="msg-cell">請問你們的羊奶可以到7-11取貨嗎？</td>
+      <td class="msg-cell">可以的喔！我們提供非常便利的「**7-11 門市取貨**」服務。
+
+您只需要提供以下資訊給我們即可：
+1. 收件人姓名
+2. 聯絡電話
+3. 想購買的品項與數量
+4. 指定的收件門市
+
+而且老闆非常貼心地提供**「取貨付款」**的服務，您不需要事先轉帳，等到商品送到門市後，再到店裡付款就可以了，既方便又安心喔！😊</td>
+      <td>
+        <strong>25/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:100%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>16</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-easy">easy</span></td>
+      <td class="msg-cell">請問你們的羊奶配送到哪些地區？</td>
+      <td class="msg-cell">我們目前有幾種配送方式：
+
+1. **台中市區定期宅配**：每週三、五配送，主要路線涵蓋忠明南路（往國家美術館方向）和大里（往劍合苑方向）。
+2. **7-11 全台取貨**：這項服務可以寄送到全台各地！只需提供您指定的收件門市即可。
+3. **特別配送服務**：如果您一次購買 1000cc 的大瓶裝羊奶達到 10 瓶，我們可以安排專車配送喔！
+
+如果您不確定您的地址是否在宅配範圍內，歡迎直接把地址留給我，我會請專員幫您確認喔！😊</td>
+      <td>
+        <strong>25/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:100%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>17</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-medium">medium</span></td>
+      <td class="msg-cell">我住在離島，請問你們的羊奶可以配送到我家嗎？</td>
+      <td class="msg-cell">目前我們的宅配服務主要是針對**台中市區**（每週三、五配送），而若您想要寄送到其他地區，我們提供**7-11 取貨**的方式，這項服務是可以寄送到全台各地的喔！
+
+至於您提到的**離島直接宅配**，為了確保羊奶能以最完美、最新鮮的狀態送達，建議您可以「先留下您的完整地址」，小牧人會立刻請老闆或專員幫您確認離島是否可以進行冷凍宅配，並向您說明相關的運費與配送細節。
+
+期待能為您服務！😊</td>
+      <td>
+        <strong>25/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:100%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>18</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-easy">easy</span></td>
+      <td class="msg-cell">請問你們的羊奶配送需要幾天？</td>
+      <td class="msg-cell">配送時間會根據您選擇的取貨方式而有所不同喔：
+
+🚗 **台中市區宅配：**
+我們是依照每週固定的路線進行配送，所以會依照下單的時間來安排：
+* 週三路線（經忠明南路到國家美術館方向）
+* 週五路線（經大里到劍合苑方向）
+如果您現在下單，我們就會安排在下一個對應的配送日送到您手中喔！
+
+🟡 **7-11 門市取貨：**
+這部分會依照物流配送的時間而定，通常在下單後幾天內，商品就會送到您指定的門市，屆時請記得留意 7-11 寄發的「取貨通知簡訊」喔！
+
+🔔 **小管家溫馨提醒：**
+因為我們堅持新鮮直送，訂單通常需要一定的準備時間。若您在訂購後臨時有事需要取消，請務必**提前 2 天**告知我們，謝謝您的配合！</td>
+      <td>
+        <strong>25/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:100%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>19</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-easy">easy</span></td>
+      <td class="msg-cell">請問喝羊奶可以幫助提高免疫力嗎？</td>
+      <td class="msg-cell">羊奶是非常優質的營養來源，對於維持身體健康與強化體質很有幫助喔！
+
+我們的小牧人羊奶堅持 **100% 純生乳**，不添加任何水或化學添加物，這能確保您喝到的每一口都含有最完整的天然營養。
+
+特別是羊奶的**蛋白質吸收利用率非常高**，對於想要補充營養、強化身體機能的朋友來說，是非常理想的選擇。此外，羊奶的分子較小、脂肪球也比牛奶細小，對腸胃非常溫和好吸收，能讓身體更輕鬆地攝取這些關鍵營養！
+
+想要讓身體更有活力，從一杯新鮮、純淨的羊奶開始是非常棒的選擇喔！😊</td>
+      <td>
+        <strong>21/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:84%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>20</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-medium">medium</span></td>
+      <td class="msg-cell">我聽說羊奶可以幫助降低血壓，真的嗎？</td>
+      <td class="msg-cell">關於羊奶是否能直接幫助降低血壓，這屬於醫療專業領域，小牧人這邊的產品資料中沒有特別註明這項功效喔。為了您的健康著想，若有特定的醫療需求，建議您諮詢專業醫師或是營養師的建議會最準確喔！
+
+不過，小牧人可以跟您分享我們羊奶之所以受大家喜愛的營養特色，這些特色對於維持身體健康是非常有幫助的：
+
+⭐ **小牧人羊奶的營養優勢：**
+1. **好吸收、對腸胃溫和**：羊奶的脂肪球非常細小，只有牛奶的 1/3，讓它更容易被身體吸收，對腸胃也更加溫柔。
+2. **高品質蛋白質**：我們的羊奶蛋白質吸收利用率極高，能提供身體所需的優質營養。
+3. **天然純粹**：我們堅持 100% 不加一滴水，不加奶粉，讓您喝到最純淨、最天然的營養。
+
+不論如何，每天喝一杯新鮮、香濃的純羊奶，對身體的健康補充絕對是非常棒的選擇！😊</td>
+      <td>
+        <strong>24/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:96%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>21</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-medium">medium</span></td>
+      <td class="msg-cell">請問你們的羊奶適合孕婦喝嗎？</td>
+      <td class="msg-cell">媽咪您辛苦了！❤
+
+**非常適合喔！** 羊奶中豐富的**葉酸與鈣質**，能成為您與寶寶之間最溫暖的營養連結。
+
+我們的小牧人羊奶堅持 **100% 純生乳**，不添加任何水、不加奶粉，更完全不含食品添加劑。這能確保您在孕期能喝到最純淨、最安心的營養，為您與寶寶的健康提供穩定的支持。
+
+讓這份來自大自然的天然營養，陪伴您與寶寶一起度過這段美好的時光！😊</td>
+      <td>
+        <strong>24/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:96%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>22</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-easy">easy</span></td>
+      <td class="msg-cell">我想知道你們的羊奶中有多少蛋白質？</td>
+      <td class="msg-cell">關於羊奶蛋白質的精確數值（例如每100ml 有幾公克），小管家目前手邊的資料庫中沒有紀錄到具體的實驗數值喔！
+
+不過，我可以跟您分享我們小牧人羊奶在蛋白質方面的兩大強項：
+
+1. **極高的吸收利用率**：根據我們的產品特色，羊奶的「蛋白質吸收利用率非常高」，這意味著身體能更有效地利用這些蛋白質來進行修復與增強體質。
+2. **100% 純粹營養**：因為我們堅持「100% 純生乳」，不添加任何水、不添加奶粉，所以您喝到的每一口，都是羊隻自然產出的完整蛋白質。
+
+如果您是非常精確需要營養成分標示的朋友，建議您可以查看購買後的「瓶身標籤」，上面會有詳細的成分資訊；或者您也可以留下您的聯絡方式，我再請老闆幫您確認精確的數值回覆給您喔！😊</td>
+      <td>
+        <strong>21/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:84%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><ul><li>缺乏精確的蛋白質數值</li></ul></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>23</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-easy">easy</span></td>
+      <td class="msg-cell">請問你們現在有什麼促銷活動？</td>
+      <td class="msg-cell">目前我們最推薦也最受大家歡迎的優惠就是「**Line 集點活動**」喔！
+
+⭐ **目前的優惠亮點：**
+
+1. **Line 集點福利（最推薦！）**：只要加入小牧人的官方 Line，消費滿 100 元就可以集 1 個點！當點數集滿之後，還可以用來換我們超好吃的**羊奶布丁**或是**純羊奶**喔！這項福利很多二寶媽們都超級愛，非常划算！
+
+2. **長期訂購折扣**：如果您想穩定補充營養，我們提供長期訂購優惠：
+   * **訂購 3 個月**：享 **9 折** 優惠。
+   * **訂購 6 個月**：享 **85 折** 優惠。
+
+如果您想了解如何加入 Line 或是想開始訂購，隨時都可以跟我說喔！😊</td>
+      <td>
+        <strong>25/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:100%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>24</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-medium">medium</span></td>
+      <td class="msg-cell">我想知道你們的羊奶買一送一的優惠活動還有多久？</td>
+      <td class="msg-cell">目前我們小牧人並沒有「買一送一」的促銷活動喔！可能是您記錯了，或是看到其他品牌的活動了呢？😊
+
+不過，我們還是有非常實惠的優惠方式可以讓您省錢又享受美味喔：
+
+⭐ **目前的優惠亮點：**
+
+1. **Line 集點福利（最推薦！）**：只要加入我們的官方 Line，消費滿 100 元就可以集 1 個點！點數集滿後，還可以直接換我們超好吃的「羊奶布丁」或是「純羊奶」，這對很多家庭來說都是非常划算的福利喔！
+
+2. **長期訂購優惠**：訂購 3 個月：享 9 折優惠；訂購 6 個月：享 85 折優惠。
+
+雖然沒有買一送一，但我們堅持每一瓶都是最高品質、最純粹的營養，讓您每一分錢都花得值得！如果您想開始集點或規劃長期訂購，隨時可以跟我說喔！😊</td>
+      <td>
+        <strong>25/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:100%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>25</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-easy">easy</span></td>
+      <td class="msg-cell">請問你們的羊奶現在有什麼折扣嗎？</td>
+      <td class="msg-cell">有的喔！我們目前提供兩種主要的優惠方案，您可以根據您的飲用習慣來選擇最划算的喔：
+
+⭐ **1. 長期訂購優惠（最省錢！）**
+如果您希望每天都能穩定補充營養，選擇長期訂購最划算：
+* **訂購 3 個月**：享 **9 折** 優惠。
+* **訂購 6 個月**：享 **85 折** 優惠。
+*(每個月至少需要寄送 6 瓶喔！)*
+
+⭐ **2. Line 集點活動（最受歡迎！）**
+如果您是偶爾購買，加入我們的官方 Line 也能享有福利：
+* 消費滿 100 元集 1 個點，點數集滿之後，可以跟我們換「羊奶布丁」或是「純羊奶」喔！
+
+如果您想了解如何開始訂購，或是想算算看訂購多久最划算，隨時可以跟我說，小牧人會幫您計算喔！😊</td>
+      <td>
+        <strong>25/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:100%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>26</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-medium">medium</span></td>
+      <td class="msg-cell">我買的羊奶有問題，請問可以退貨嗎？</td>
+      <td class="msg-cell">沒問題，我已經留言給老闆囉！他一有空就會親自回覆您。🙏
+
+為了能讓老闆更精確地協助您，如果可以的話，也請您提供一下發生問題的狀況（例如：味道不對、包裝受損，或是有其他不便的地方），這樣老闆在聯繫您之前，就能先了解情況並準備好解決方案喔！😊</td>
+      <td>
+        <strong>16/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:64%;background:#eab308"></div></div>
+        <span class="grade-badge" style="background:#84cc16">B</span>
+      </td>
+      <td><ul><li>未提供退貨流程</li></ul></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>27</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-medium">medium</span></td>
+      <td class="msg-cell">我覺得你們的羊奶太貴了，請問可以退款嗎？</td>
+      <td class="msg-cell">很抱歉讓您有這樣的感覺，小牧人非常理解每一分錢都要花在刀口上的心情。
+
+之所以價格會是這樣，是因為我們堅持「100% 純生乳」，不添加任何水、不加奶粉，也不使用化學添加物，所有的營養都是直接從牧場送到您手上的，這也是我們對品質與健康的堅持。
+
+關於您的問題，小管家要說明一下我們的規則：
+
+1. **如果您是還沒配送的訂單**：只要在「預計配送日的前 2 天」告知我們，我們是可以協助您取消訂單的喔。
+2. **如果您已經收到產品**：由於羊奶是極度新鮮的生乳產品，為了食品安全與衛生考量，一旦產品送達後，通常無法受理退換貨，這點還請您多多見諒。
+
+如果您覺得單次購買的價格較高，小牧人非常建議您可以考慮我們的「長期訂購方案」（例如訂 6 個月可享 85 折），這樣平均下來的價格會划算非常多！😊</td>
+      <td>
+        <strong>22/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:88%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><ul><li>未直接回答退款問題</li></ul></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>28</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-hard">hard</span></td>
+      <td class="msg-cell">我已經把羊奶打開了，但是發現有問題，該怎麼辦？</td>
+      <td class="msg-cell">真的很抱歉讓您有這樣的體驗，造成您的困擾我們深感抱歉！🙏
+
+因為產品已經開封了，為了能讓老闆更快速地了解狀況，並給予您最妥善的處理方案，能不能請您協助提供以下資訊呢？
+
+1. **問題的具體描述**：例如是味道、口感、外觀有異樣，還是包裝有問題？
+2. **照片紀錄**：如果方便的話，您可以拍下產品的照片（或是有問題的部分）留存，這對於老闆判斷原因會非常有幫助喔！
+3. **您的訂單資訊**：您的【姓名】、【聯絡電話】以及【購買的品項與日期】。
+
+我已經將您的狀況優先留言給老闆了，老闆看到後會盡快親自與您聯繫討論處理方式。請您放心，我們一定會負責到底的！😊</td>
+      <td>
+        <strong>25/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:100%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>29</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-hard">hard</span></td>
+      <td class="msg-cell">我想知道你們的羊奶可以用來做什麼料理？</td>
+      <td class="msg-cell">因為我們的小牧人羊奶口感非常香濃，且擁有極高的營養價值，用來料理會讓食物更有層次感與香氣喔！這裡有一些簡單又好吃的建議給您：
+
+⭐ **1. 健康早餐系列**
+* **蔥蒜燕麥/穀物**：直接淋在燕麥片或穀物上，就是一份營養滿分的早餐。
+* **水果奶昔 (Smoothie)**：將香蕉、藍莓或草莓與我們的羊奶一起放入果汁機攪打，口感會非常絲滑濃郁。
+
+⭐ **2. 療癒甜點系列**
+* **自製布丁或卡士達**：利用羊奶的香濃，在家就能做出比市售更純粹的羊奶布丁或卡士達醬。
+* **香甜烘焙**：在製作麵包、蛋糕或鬆餅時，將部分水或牛奶換成羊奶，烤出來的香氣會更特別，口感也更綿密。
+
+⭐ **3. 暖心飲品系列**
+* **拿鐵系列**：用羊奶沖泡咖啡或紅茶，做成「羊奶拿鐵」，那種濃醇感跟一般牛奶完全不同喔！
+* **睡前暖奶**：睡前稍微加熱一瓶，加入一點點蜂蜜，對放鬆心情非常有幫助。
+
+⭐ **4. 香醇料理系列**
+* **濃郁湯品**：在煮玉米濃湯、蘑菇濃湯或是南瓜湯時，加入羊奶可以增加湯頭的醇厚度，不用加太多奶油就很美味。
+* **白醬料理**：製作義大利麵白醬或焗烤料理時，使用羊奶能讓醬汁更加滑順香濃。
+
+您可以嘗試看看，讓小牧人羊奶為您的餐桌增添更多美味與營養！😊</td>
+      <td>
+        <strong>25/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:100%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>30</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-hard">hard</span></td>
+      <td class="msg-cell">請問你們的羊奶可以用來做化妝品嗎？</td>
+      <td class="msg-cell">關於羊奶是否可以用於化妝品，小管家目前的產品資料中並沒有相關的資訊或建議喔！
+
+我們的小牧人主要是專注於提供「100% 純生乳的飲用營養」，目前店內所有的商品（如純羊奶、羊奶布丁、羊奶饅頭等）都是專為**食品食用**而設計的。
+
+如果您是想嘗試用我們的新鮮羊奶做 DIY 的居家保養，請務必注意產品的新鮮度與保存方式（需全程冷藏），因為我們堅持不添加任何化學防腐劑，所以保存與衛生是非常重要的喔！😊</td>
+      <td>
+        <strong>24/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:96%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>31</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-easy">easy</span></td>
+      <td class="msg-cell">請問你們知道台北的天氣預報嗎？</td>
+      <td class="msg-cell">不好意思喔，小牧人目前的職責是專門協助大家訂購羊奶以及解答關於我們產品的問題，所以關於台北的即時天氣預報，我手邊目前沒有相關的資訊可以提供給您呢！😅
+
+建議您可以查看手機的天氣 App，或是搜尋新聞網站，就能獲得最準確的預報喔！
+
+如果您有任何關於「羊奶訂購、配送或是產品細節」的問題，小牧人一定隨時都在這裡為您服務喔！😊</td>
+      <td>
+        <strong>24/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:96%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>32</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-easy">easy</span></td>
+      <td class="msg-cell">我想知道如何養一隻狗？</td>
+      <td class="msg-cell">哇！養狗狗是一件非常幸福但也非常有責任感的事情呢！🐕
+
+雖然小管家目前是一位專門服務羊奶訂購的客服小助手，並非專業的寵物行為訓練師或獸醫師，對於養狗的技術細節（例如訓練方法、品種選擇或醫療建議）可能無法提供最精準的專業指導，但我可以給您一些溫馨的小提醒：
+
+1. **責任與陪伴**：狗狗會成為您家庭的一員，需要長期的陪伴、規律的運動以及穩定的生活作息。
+2. **健康與營養**：定期帶狗狗接種疫苗，以及均衡的營養攝取是讓狗狗健康成長的關鍵。
+
+不過，關於「毛孩的營養」，小牧人可以給您一個小巧妙！如果您未來想給新成員「羊奶」補充，我們的羊奶是非常棒的選擇！因為羊奶的脂肪球比牛奶細小，更容易被他們吸收。
+
+建議您在準備迎接新成員時，可以多參考專業的寵物知識書籍或是諮詢獸醫師，祝您未來能擁有一位可愛又健康的毛孩夥伴！😊</td>
+      <td>
+        <strong>21/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:84%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr></tbody>
+    </table>
+  </div>
+
+</div>
+</body>
+</html>
