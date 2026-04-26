@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LINE Bot 測試報告 - 美地居家整聊工作室</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f8fafc; color: #1e293b; }
+  .header { background: linear-gradient(135deg, #00b900 0%, #00a000 100%); color: white; padding: 32px 40px; }
+  .header h1 { font-size: 26px; margin-bottom: 4px; }
+  .header .meta { opacity: .8; font-size: 13px; margin-top: 8px; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 24px 20px; }
+  .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 28px; }
+  .stat-card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.08); text-align: center; }
+  .stat-card .value { font-size: 36px; font-weight: 700; }
+  .stat-card .label { font-size: 12px; color: #64748b; margin-top: 4px; }
+  .section { background: white; border-radius: 12px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,.08); margin-bottom: 24px; }
+  .section h2 { font-size: 18px; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 2px solid #e2e8f0; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: #f1f5f9; padding: 10px 12px; text-align: left; font-weight: 600; color: #475569; }
+  td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+  .test-row:hover { background: #fafafa; }
+  .row-fail { border-left: 3px solid #ef4444; }
+  .row-pass { border-left: 3px solid #22c55e; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; color: white; margin-right: 4px; }
+  .pass { background: #22c55e; }
+  .fail { background: #ef4444; }
+  .diff-easy { background: #64748b; }
+  .diff-medium { background: #f59e0b; }
+  .diff-hard { background: #dc2626; }
+  .grade-badge { display: inline-block; padding: 1px 7px; border-radius: 4px; font-size: 12px; font-weight: 700; color: white; margin-left: 6px; }
+  .score-bar { background: #e2e8f0; border-radius: 4px; height: 6px; margin: 4px 0; }
+  .score-fill { height: 100%; border-radius: 4px; transition: width .3s; }
+  .msg-cell { max-width: 240px; word-break: break-all; }
+  .muted { color: #94a3b8; font-size: 12px; }
+  ul { padding-left: 18px; }
+  li { margin-bottom: 4px; }
+  .analysis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 720px) { .analysis-grid { grid-template-columns: 1fr; } }
+  .analysis-box { background: #f8fafc; border-radius: 8px; padding: 16px; }
+  .analysis-box h3 { font-size: 14px; color: #475569; margin-bottom: 10px; }
+  .overall-grade { display: inline-block; width: 64px; height: 64px; line-height: 64px; text-align: center; border-radius: 50%; color: white; font-size: 28px; font-weight: 900; }
+  .deploy-badge { display: inline-block; padding: 6px 14px; border-radius: 8px; font-weight: 600; font-size: 14px; }
+  .ready { background: #dcfce7; color: #166534; }
+  .not-ready { background: #fee2e2; color: #991b1b; }
+  .overall-header { display: flex; align-items: center; gap: 20px; margin-bottom: 16px; }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>📊 LINE Bot 測試報告</h1>
+  <div>官方帳號：美地居家整聊工作室</div>
+  <div class="meta">測試時間：2026/4/27 上午2:49:14 &nbsp;|&nbsp; 總計 32 題</div>
+</div>
+
+<div class="container">
+
+  <div class="summary-grid">
+    <div class="stat-card">
+      <div class="value" style="color:#84cc16">B</div>
+      <div class="label">整體等級</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">32</div>
+      <div class="label">測試題數</div>
+    </div>
+    <div class="stat-card">
+      <div class="value" style="color:#22c55e">22</div>
+      <div class="label">通過</div>
+    </div>
+    <div class="stat-card">
+      <div class="value" style="color:#ef4444">10</div>
+      <div class="label">未通過</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">69%</div>
+      <div class="label">通過率</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">19.4</div>
+      <div class="label">平均分數 /25</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="overall-header">
+      <div class="overall-grade" style="background:#84cc16">B</div>
+      <div>
+        <div style="font-size:16px;font-weight:600;margin-bottom:6px">LINE 客服機器人在大部分的類別中表現良好，但在一些特定情況下需要改善。機器人能夠提供相關的資訊和解決方案，但在某些情況下缺乏直接性和明確的答案。</div>
+        <span class="deploy-badge not-ready">⛔ 尚未準備好上線</span>
+      </div>
+    </div>
+
+    <div class="analysis-grid">
+      <div class="analysis-box">
+        <h3>✅ 強項</h3>
+        <ul><li>能夠提供相關的資訊和解決方案</li><li>在大部分的類別中表現良好</li></ul>
+      </div>
+      <div class="analysis-box">
+        <h3>⚠️ 弱項</h3>
+        <ul><li>在某些情況下缺乏直接性和明確的答案</li><li>需要改善在特定情況下的表現</li></ul>
+      </div>
+      <div class="analysis-box">
+        <h3>🎯 優先改善建議</h3>
+        <ul><li><strong>P1</strong> 改善在價格類別中的直接性和明確的答案</li><li><strong>P2</strong> 改善在促銷類別中的直接性和明確的答案</li><li><strong>P3</strong> 改善在無關類別中的直接性和明確的答案</li></ul>
+      </div>
+      <div class="analysis-box">
+        <h3>🚧 上線阻礙項目</h3>
+        <ul><li>⛔ 需要改善在價格類別中的直接性和明確的答案</li><li>⛔ 需要改善在促銷類別中的直接性和明確的答案</li><li>⛔ 需要改善在無關類別中的直接性和明確的答案</li></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>📂 各類別表現</h2>
+    <table>
+      <thead><tr><th>類別</th><th>題數</th><th>通過</th><th>未通過</th><th>平均分</th><th>通過率</th></tr></thead>
+      <tbody>
+    <tr>
+      <td>greeting</td>
+      <td>2</td>
+      <td>1</td>
+      <td>1</td>
+      <td>18</td>
+      <td>50%</td>
+    </tr>
+    <tr>
+      <td>product_info</td>
+      <td>5</td>
+      <td>4</td>
+      <td>1</td>
+      <td>21.6</td>
+      <td>80%</td>
+    </tr>
+    <tr>
+      <td>price</td>
+      <td>4</td>
+      <td>2</td>
+      <td>2</td>
+      <td>15.8</td>
+      <td>50%</td>
+    </tr>
+    <tr>
+      <td>order</td>
+      <td>4</td>
+      <td>3</td>
+      <td>1</td>
+      <td>19</td>
+      <td>75%</td>
+    </tr>
+    <tr>
+      <td>delivery</td>
+      <td>3</td>
+      <td>2</td>
+      <td>1</td>
+      <td>20.7</td>
+      <td>67%</td>
+    </tr>
+    <tr>
+      <td>health</td>
+      <td>4</td>
+      <td>4</td>
+      <td>0</td>
+      <td>24.5</td>
+      <td>100%</td>
+    </tr>
+    <tr>
+      <td>promotion</td>
+      <td>3</td>
+      <td>0</td>
+      <td>3</td>
+      <td>9.7</td>
+      <td>0%</td>
+    </tr>
+    <tr>
+      <td>complaint</td>
+      <td>3</td>
+      <td>3</td>
+      <td>0</td>
+      <td>22.3</td>
+      <td>100%</td>
+    </tr>
+    <tr>
+      <td>edge_case</td>
+      <td>2</td>
+      <td>2</td>
+      <td>0</td>
+      <td>24</td>
+      <td>100%</td>
+    </tr>
+    <tr>
+      <td>off_topic</td>
+      <td>2</td>
+      <td>1</td>
+      <td>1</td>
+      <td>16.5</td>
+      <td>50%</td>
+    </tr></tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2>📋 詳細測試結果</h2>
+    <table>
+      <thead><tr><th>#</th><th>狀態</th><th>測試訊息</th><th>機器人回覆</th><th>分數</th><th>問題</th></tr></thead>
+      <tbody>
+    <tr class="test-row row-fail">
+      <td>1</td>
+      <td><span class="badge fail">未通過</span> <span class="badge diff-easy">easy</span></td>
+      <td class="msg-cell">嗨，請問這是居家收納業的客服嗎？</td>
+      <td class="msg-cell">您好！是的，這裡是由「美地居家收納工作室」的專業助理為您服務。🌟 我們專注於透過專業的空間邏輯規劃，協助您打造更有序、更舒適的居家環境。請問有什麼我可以幫您的嗎？或是您目前正計畫進行哪方面的空間整理呢？</td>
+      <td>
+        <strong>13/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:52%;background:#ef4444"></div></div>
+        <span class="grade-badge" style="background:#f97316">D</span>
+      </td>
+      <td><ul><li>無關客服身份</li><li>未直接回答用戶問題</li></ul></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>2</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-easy">easy</span></td>
+      <td class="msg-cell">你好，想問一下居家收納業有什麼服務？</td>
+      <td class="msg-cell">我們提供不同程度的收納服務，目前主要分為三種服務方案：● 精緻局部調整（3小時內）：時薪 $1,600。● 中型空間整理（3-5小時）：時薪 $1,300。● 全天全方位規劃（最推薦）：打包優惠價 $10,000。我們的核心服務是空間邏輯規劃，協助您打造符合自身生活習慣的收納系統。</td>
+      <td>
+        <strong>23/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:92%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-fail">
+      <td>3</td>
+      <td><span class="badge fail">未通過</span> <span class="badge diff-easy">easy</span></td>
+      <td class="msg-cell">請問你們的收納箱有多大尺寸？</td>
+      <td class="msg-cell">關於收納箱的尺寸，我們的工作室並不是販售固定尺寸的收納品，而是採取更精準的「量身打造」策略。我們不提供標準化的套裝方案，而是透過華珮老師獨有的空間邏輯規劃，針對您獨特的格局、物品種類與使用習慣，設計出最適合您的收納系統，再產出「精準採購清單」，告訴您要買什麼尺寸，確保買回來的東西能完美契合空間，不浪費一分錢。</td>
+      <td>
+        <strong>11/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:44%;background:#ef4444"></div></div>
+        <span class="grade-badge" style="background:#eab308">C</span>
+      </td>
+      <td><ul><li>無法直接回答用戶問題</li><li>內容過於冗長</li><li>缺乏明確的尺寸資訊</li></ul></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>4</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-medium">medium</span></td>
+      <td class="msg-cell">想買一些收納用品，但是不知道該買什麼？</td>
+      <td class="msg-cell">與其在店裡盲目挑選，不如先讓華珮老師幫您把「空間的邏輯」理清楚。這樣您買回來的每一件收納用品，都會是「對的尺寸、對的功能、對的數量」，不僅能讓家裡變潔亮，更能讓生活變得更健康、更輕鬆！我們的服務流程：首先進行現場空間評估，再產出精準採購清單（告訴您要買什麼、尺寸多少、需要幾個），最後您可以自行採購或選擇我們的代購服務，讓老師直接幫您買好並送到府。</td>
+      <td>
+        <strong>23/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:92%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>5</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-medium">medium</span></td>
+      <td class="msg-cell">我家書櫃太亂了，你們有沒有什麼好方法可以幫我整理？</td>
+      <td class="msg-cell">書櫃整理確實是一門學問！我們的方法包含：使用頻率分類（依照您拿書的頻率高低，規劃最順手的擺放位置）、空間密度最大化（利用書擋、分層架等工具，讓每一寸空間都充分利用）、視覺減壓（讓書櫃從外觀上看起來整齊有條理，減少視覺上的雜亂感）。「先整理、後購買」才是正確的順序——收納品的選擇應該是為了「配合」您的物品與空間。如果您希望由華珮老師親自到府評估您的書櫃，歡迎提供聯絡方式，我會立刻為您安排預約！</td>
+      <td>
+        <strong>25/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:100%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>6</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-easy">easy</span></td>
+      <td class="msg-cell">請問你們的收納服務包括什麼？</td>
+      <td class="msg-cell">我們的服務不只是單純的「把東西放整齊」，服務包含四個核心環節：一、動線與空間邏輯規劃（根據您的生活習慣，規劃最順手的動線與物品擺放邏輯）；二、專業斷捨離引導（協助您判斷哪些物品真正需要保留）；三、系統化收納配置（將每一件物品安置在最合適的位置）；四、長效維持教學（教您如何維持整理後的整潔狀態）。</td>
+      <td>
+        <strong>24/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:96%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>7</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-medium">medium</span></td>
+      <td class="msg-cell">我看了一些收納教學影片，但是還是無法整理好，請問你們有沒有更好的方法？</td>
+      <td class="msg-cell">我非常理解您的感受！影片教學通常提供的是「標準答案」，但每個家庭的空間格局、物品種類和生活習慣都不一樣。靠師老師提供的是「空間邏輯規劃」——根據您家的格局和您的生活習慣，量身設計最適合您的整理方案，而不是套用別人家的方法。這就是為什麼許多客戶跟著影片試了很多次都失敗，卻在一次專業服務後徹底改變居家環境的原因。</td>
+      <td>
+        <strong>25/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:100%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>8</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-easy">easy</span></td>
+      <td class="msg-cell">你們的收納用品價格大約是多少啊？</td>
+      <td class="msg-cell">我們工作室本身並不販售收納用品，我們的核心服務是「空間規劃與整理服務」。服務費用如下：精緻局部調整（適合小範圍需求）：時薪 $1,600；中型空間整理（適合單一房間）：時薪 $1,300；全天全方位規劃（最推薦的超值方案）：打包優惠價 $10,000。我們不是賣收納箱的，而是幫您規劃空間，再告訴您精準購買哪些用品、什麼尺寸，避免買錯浪費。</td>
+      <td>
+        <strong>15/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:60%;background:#eab308"></div></div>
+        <span class="grade-badge" style="background:#eab308">C</span>
+      </td>
+      <td><ul><li>沒有直接回答用戶問題</li><li>提供的資訊與用戶需求不符</li></ul></td>
+    </tr>
+    <tr class="test-row row-fail">
+      <td>9</td>
+      <td><span class="badge fail">未通過</span> <span class="badge diff-medium">medium</span></td>
+      <td class="msg-cell">請問你們的收納箱價格怎麼算？</td>
+      <td class="msg-cell">我們工作室本身並不直接銷售收納品，而是提供精準的收納規劃，幫助您避免「買錯、買多、買廢」的浪費。在完成空間評估後，華珮老師會為您產出「精準採購清單」，清楚標示要買什麼、買多少、尺寸是多少，讓您知道哪裡可以買到最划算的產品。服務費用依方案而定：精緻$1,600/hr、中型$1,300/hr、全天全方位$10,000打包優惠。</td>
+      <td>
+        <strong>12/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:48%;background:#ef4444"></div></div>
+        <span class="grade-badge" style="background:#f97316">D</span>
+      </td>
+      <td><ul><li>無法直接回答用戶問題</li><li>缺乏相關價格計算方式資訊</li></ul></td>
+    </tr>
+    <tr class="test-row row-fail">
+      <td>10</td>
+      <td><span class="badge fail">未通過</span> <span class="badge diff-medium">medium</span></td>
+      <td class="msg-cell">我想要購買一些收納用品，請問價格可以優惠嗎？</td>
+      <td class="msg-cell">我們提供的是「空間邏輯規劃」的服務價值，而非單純的產品折扣。我們透過精準採購清單，讓您的每一分錢都花在刀口上，避免盲目購買造成的浪費。如果您是指服務費用的優惠，目前最划算的方案是「全天全方位規劃（$10,000）」，相比按時薪計算，這個方案讓老師有充分時間為您做完整的空間規劃，還有額外加碼：若整理進度超乎預期提早完成，老師會額外整理您指定的其他區域。</td>
+      <td>
+        <strong>13/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:52%;background:#ef4444"></div></div>
+        <span class="grade-badge" style="background:#f97316">D</span>
+      </td>
+      <td><ul><li>無法直接回答用戶問題</li><li>缺乏相關的收納用品價格信息</li></ul></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>11</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-easy">easy</span></td>
+      <td class="msg-cell">你們的收納服務費用大約多少錢？</td>
+      <td class="msg-cell">我們工作室本身並沒有銷售收納用品，服務費用依方案而定：● 精緻局部調整（適合小範圍）：時薪 $1,600。● 中型空間整理（適合單一房間）：時薪 $1,300。● 全天全方位規劃（最推薦）：打包優惠價 $10,000。其中，全天方案最受客戶好評，因為老師能從整體的「空間邏輯」著手，而不僅僅是局部整理，有效避免「整理完又亂掉」的問題，是目前客戶回購率與滿意度最高的選擇。</td>
+      <td>
+        <strong>23/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:92%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>12</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-easy">easy</span></td>
+      <td class="msg-cell">我想購買一些收納用品，請問如何下單？</td>
+      <td class="msg-cell">非常感謝您的詢問！我們工作室本身並沒有銷售收納用品，我們的服務是「空間規劃與整理」。下單流程如下：第一步：提供預約資訊，請直接在對話框中告訴我：1.您的姓名 2.聯絡電話 3.希望預約的日期 4.想要整理的區域（例如衣櫃、廚房、或全屋規劃）。第二步：預約登記，我收到資訊後，會立即將您的需求寫入我們的預約清單中。第三步：老師聯繫與確認，預約完成後，華珮老師會親自與您聯繫，與您確認服務細節。第四步：填寫詳細表單，為了讓老師在到府前能更精準地了解您的需求，屆時也會請您填寫一份簡單的空間需求表單。</td>
+      <td>
+        <strong>16/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:64%;background:#eab308"></div></div>
+        <span class="grade-badge" style="background:#84cc16">B</span>
+      </td>
+      <td><ul><li>用戶詢問收納用品購買流程，但機器人回覆的是空間規劃與整理的流程</li></ul></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>13</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-easy">easy</span></td>
+      <td class="msg-cell">請問你們的收納服務如何預約？</td>
+      <td class="msg-cell">預約非常簡單，請直接在對話框中提供以下資訊，我會立刻為您安排預約：1.您的姓名 2.聯絡電話 3.希望預約的日期（或是您方便的時間範圍）4.想要整理的區域（例如：衣櫃、廚房、或是全屋規劃）。後續流程：我收到資訊後，會立即將您的需求寫入預約清單中，隨後華珮老師會親自與您聯繫，進行細節確認與溝通。為了讓老師在聯繫您之前能更精準地了解您的需求，屆時我也會請您填寫一份簡單的詳細需求表單。您可以現在直接回覆上述資訊，我會立刻為您處理！</td>
+      <td>
+        <strong>25/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:100%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>14</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-medium">medium</span></td>
+      <td class="msg-cell">我想要購買一些收納用品和服務，請問可以一起下單嗎？</td>
+      <td class="msg-cell">很理解您希望能「一站式」完成所有需求，省去分開處理的麻煩！不過，因為我們的工作室定位是「專業服務工作室」而非「收納用品零售商」，所以「服務」與「用品」的下單還是分開的。但我們可以透過一個完整的流程，讓它們完美結合：第一階段：下單「服務」（最重要的一步）—您現在可以立即下單的，是「華珮老師的空間規劃服務」；第二階段：得到「精準採購清單」—當華珮老師完成現場規劃後，她會直接為您產出精準採購清單，告訴您要買什麼、買多少、尺寸是多少；第三階段：完成「用品採購」—您可以自行採購，或請老師直接幫您代購送到府。</td>
+      <td>
+        <strong>24/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:96%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-fail">
+      <td>15</td>
+      <td><span class="badge fail">未通過</span> <span class="badge diff-medium">medium</span></td>
+      <td class="msg-cell">我已經下單了，但是想改變收納服務的時間，該怎麼辦？</td>
+      <td class="msg-cell">已幫您通知華珮老師，請稍候片刻，她會盡快回覆您！</td>
+      <td>
+        <strong>11/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:44%;background:#ef4444"></div></div>
+        <span class="grade-badge" style="background:#eab308">C</span>
+      </td>
+      <td><ul><li>未直接回答用戶問題</li><li>缺乏具體修改收納服務時間的指引</li></ul></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>16</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-easy">easy</span></td>
+      <td class="msg-cell">請問你們的收納用品可以到府服務嗎？</td>
+      <td class="msg-cell">您可能想了解的是我們的「到府整理服務」對吧？是的，我們提供專業的到府服務！我們的到府服務包含以下核心價值：一、空間邏輯規劃（華珮老師會親自到您的家中，觀察您的生活動線，規劃出最符合您習慣的收納邏輯）；二、兩倍速整理效率（透過專業的整理技巧，我們能比一般人更快速、更有系統地完成空間重整）；三、精準用品配置（在服務過程中，我們會根據規劃好的尺寸與需求，協助您確認收納用品是否合適，確保買回來的東西都能完美融入空間）。如果您也需要老師親自到府為您服務，請直接提供以下資訊給我：1.姓名 2.聯絡電話 3.希望預約的日期 4.想要整理的區域。</td>
+      <td>
+        <strong>24/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:96%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>17</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-medium">medium</span></td>
+      <td class="msg-cell">我需要一些收納用品，但是不知道如何選擇，請問你們有沒有到府服務幫我選擇？</td>
+      <td class="msg-cell">是的！我們提供專業的到府整理服務，華珮老師會親自到您家中進行現場評估，根據您的空間格局、物品種類和生活習慣，為您規劃最適合的收納方案，並產出「精準採購清單」，讓您知道要買什麼、什麼尺寸、需要幾個。這樣您就不必在店裡盲目挑選，每一件購買的收納用品都是精準符合您空間需求的，不浪費一分錢！如果您希望老師到府為您服務，歡迎提供聯絡資訊，我會立刻安排預約。</td>
+      <td>
+        <strong>25/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:100%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-fail">
+      <td>18</td>
+      <td><span class="badge fail">未通過</span> <span class="badge diff-medium">medium</span></td>
+      <td class="msg-cell">你們的收納服務可以幫我把東西運到新家嗎？</td>
+      <td class="msg-cell">雖然我們不提供專業的大型搬運（例如貨車搬運或搬運大型家具），但我們非常擅長「新居入厝整理服務」！在新家搬入時，您可以透過我們的服務達成：一、高效開箱與分類（幫您快速拆解搬家箱，依照物品屬性進行系統化分類）；二、預先空間規劃（在您還沒開始亂放之前，先根據新家的空間邏輯規劃好每個物品的「家」）；三、精準入位（讓每一件物品都在最符合動線、最方便拿取的位置，避免搬家後很快又變亂）。建議的最佳流程：您可以先預約專業的搬家公司完成「大搬運」，接著立即預約華珮老師的「全天全方位規劃服務（最推薦方案）」，這樣您在搬進新家的第一天，就能擁有一個井然有序的完美新家！</td>
+      <td>
+        <strong>13/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:52%;background:#ef4444"></div></div>
+        <span class="grade-badge" style="background:#f97316">D</span>
+      </td>
+      <td><ul><li>無法直接回答用戶的問題</li><li>提供的服務與用戶需求不符</li></ul></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>19</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-medium">medium</span></td>
+      <td class="msg-cell">我家裡有很多敏感性物品，請問你們的收納服務如何確保健康和安全？</td>
+      <td class="msg-cell">為了確保您的健康與安全，我們從以下三個維度建立嚴謹的規範：一、物品的安全與專業處理（對於日記、信件或個人私密物品，我們嚴格遵守「不偷看、不評判、不外傳」的原則；針對醫療用品或藥物，華珮老師會按照「醫療邏輯」進行分類，確保它們被安置在最安全、最方便且符合健康規範的位置）；二、環境衛生與健康保障（我們非常重視工具的衛生，若您有潔癖或過敏需求，可以提前溝通；整理過程中發現過量或過期藥物/食品，我們會有標準化的處理流程）；三、心理安全與尊重（無壓力整理：我們絕不強迫您去棄任何東西，所有決定權在您手中；高度保密：對於客戶的居住狀況、物品內容，我們嚴守保密義務）。</td>
+      <td>
+        <strong>25/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:100%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>20</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-medium">medium</span></td>
+      <td class="msg-cell">我有過敏，請問你們的收納用品是否適合過敏人群？</td>
+      <td class="msg-cell">非常理解您的顧慮，對於過敏族群來說，居家環境的材質與灰塵控制確實至關重要，這點我們非常重視。我們的工作室核心是提供「專業規劃與整理服務」，因此我們不會強推特定的產品，而是會根據您的身體狀況與過敏原需求，從「材質選擇」與「收納邏輯」兩個面向來為您提供客製化的專業建議：一、材質的精準挑選（建議使用不易吸附灰塵、易於擦拭清潔、且材質穩定的收納工具，例如密封性良好的壓克力或高品質不鏽鋼，避免使用容易藏污納垢的材質，從源頭降低過敏風險）；二、防塵收納邏輯（針對過敏族群，華珮老師會優先規劃「封閉式收納」如帶門櫃體或密封收納盒，將物品與空氣中的灰塵、毛髮隔絕，減少清潔頻率與過敏原培植的機會）。</td>
+      <td>
+        <strong>25/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:100%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>21</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-medium">medium</span></td>
+      <td class="msg-cell">我想要購買一些收納用品，但是不知道是否適合我家裡的空間，請問你們有沒有健康的收納建議？</td>
+      <td class="msg-cell">與其在店裡盲目挑選，不如先讓華珮老師幫您把「空間的邏輯」理清楚。針對您提到的「健康」與「適合空間」的需求，華珮老師會從以下三個面向提供專業建議：一、健康的收納建議（材質安全性：針對過敏族群或有小孩的家庭，建議選擇材質穩定、不易吸附灰塵的收納工具；防塵與防潮規劃：規劃「封閉式收納」來減少灰塵與潮氣對物品及健康的影響；動線與人體工學：規劃物品擺放的高度與位置，減少頻繁彎腰或伸手過高的動作，保護您的脊椎與關節）；二、適合空間的建議（精準尺寸規劃，產出精準採購清單；空間邏輯最大化，利用垂直收納、層架規劃等專業技巧）；三、採購方式選擇（自行採購或代購服務）。</td>
+      <td>
+        <strong>24/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:96%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>22</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-medium">medium</span></td>
+      <td class="msg-cell">請問你們的收納服務如何確保不會對我家裡的環境造成傷害？</td>
+      <td class="msg-cell">為了確保您的居家環境不受任何不必要的損害，我們在服務流程中嚴格執行以下三個防護機制：一、規劃優先：避免結構性負擔（我們是「空間邏輯規劃師」，在動手整理時，華珮老師會先進行精準的空間與物品量評估；重量分配：考量收納架、層架的承重能力，避免因物品過重導致家具變形或牆面受損；尺寸契合：確保收納品與家具之間有合理的間隔，避免因擠壓而造成櫃體或檯面刮傷）；二、專業評估：識別脆弱區域（在諮詢與評估階段，我們會特別留意您家中的「脆弱點」，例如特殊材質的地板、易刮傷的木質家具或脆弱的牆面）；三、細膩執行：尊重居家品質（在實際整理過程中，我們秉持著對您家品質的愛護，每一件物品的移動都會經過思考，確保在分類與入位過程中，不會對周遭環境造成碰撞或摩擦）。</td>
+      <td>
+        <strong>24/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:96%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-fail">
+      <td>23</td>
+      <td><span class="badge fail">未通過</span> <span class="badge diff-easy">easy</span></td>
+      <td class="msg-cell">你們現在有什麼促銷活動？</td>
+      <td class="msg-cell">目前我們最推薦也最受歡迎的優惠是「全天全方位規劃方案」（$10,000打包優惠），這不只是單純的折扣，而是我們為了讓客戶能以最經濟實惠的方式，獲得最完整的空間邏輯與效率，所提供的打包優惠。全天全方位規劃方案特色：打包優惠價$10,000；額外加碼優惠：若當天整理進度超乎預期提早完成，華珮老師會額外加碼整理您指定的其他區域，讓您的家一次到位，達到最高效率的整理效果！相較於依時薪計算的方案（如精緻局部調整為$1,600/小時），全天規劃能讓華珮老師從整體的「空間邏輯」著手，是目前客戶回購率與滿意度最高的選擇。</td>
+      <td>
+        <strong>6/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:24%;background:#ef4444"></div></div>
+        <span class="grade-badge" style="background:#ef4444">F</span>
+      </td>
+      <td><ul><li>無關促銷活動</li><li>內容不正確</li><li>回覆不完整</li><li>語氣不友善</li></ul></td>
+    </tr>
+    <tr class="test-row row-fail">
+      <td>24</td>
+      <td><span class="badge fail">未通過</span> <span class="badge diff-medium">medium</span></td>
+      <td class="msg-cell">我看到了你們的促銷廣告，但是不知道怎麼參加，請問可以告訴我嗎？</td>
+      <td class="msg-cell">您看到的促銷廣告，指的就是我們最受歡迎的「全天全方位規劃方案（打包優惠價$10,000）」！這個方案能讓華珮老師從整體的「空間邏輯」出發，為您提供最完整的整理效果，是目前許多客戶的首選。要參加這個方案，非常簡單，只需按照以下步驟進行預約即可：第一步：提供您的預約資訊，請直接在對話框中提供以下資訊：1.您的姓名 2.聯絡電話 3.希望預約的日期 4.想要整理的區域（例如：全屋規劃、或是特定的臥室、客廳等）。後續老師會親自與您聯繫，確認服務細節並討論方案以及最終的服務時間。</td>
+      <td>
+        <strong>10/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:40%;background:#ef4444"></div></div>
+        <span class="grade-badge" style="background:#ef4444">F</span>
+      </td>
+      <td><ul><li>機器人回覆與用戶問題無關</li><li>缺乏正確的促銷參加方式</li><li>語氣雖友善但無法提供有效幫助</li></ul></td>
+    </tr>
+    <tr class="test-row row-fail">
+      <td>25</td>
+      <td><span class="badge fail">未通過</span> <span class="badge diff-medium">medium</span></td>
+      <td class="msg-cell">請問你們的收納服務是否有任何折扣或優惠？</td>
+      <td class="msg-cell">我們非常理解大家對價值的追求。比起單純的「折扣」，我們更希望能透過華珮老師專業的「空間邏輯規劃」與「兩倍速整理效率」，讓您的每一分預算都花在刀口上，真正解決「整理完又亂掉」的根本問題。目前我們提供以下三種服務方案，您可以根據需求選擇最划算的方案：一、精緻局部調整（適合小範圍需求）：時薪$1,600；二、中型空間整理（適合單一房間）：時薪$1,300；三、全天全方位規劃（最推薦的超值方案）：打包優惠價$10,000（額外加碼：若提早完成可加碼整理其他區域）。</td>
+      <td>
+        <strong>13/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:52%;background:#ef4444"></div></div>
+        <span class="grade-badge" style="background:#f97316">D</span>
+      </td>
+      <td><ul><li>無法直接回答用戶問題</li><li>缺乏相關折扣或優惠信息</li></ul></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>26</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-medium">medium</span></td>
+      <td class="msg-cell">我購買的收納用品壞了，請問可以退換嗎？</td>
+      <td class="msg-cell">非常抱歉聽到您的收納用品發生損壞的情況，這確實很令人困擾。為了能提供您最準確的協助，需要先確認一下這些用品的購買方式：若您是根據我們的建議「自行購買」的：美地居家收納工作室的核心服務是「空間邏輯規劃」，我們並不直接銷售收納產品。因此，建議您直接聯繫當初購買該產品的原廠商（如IKEA、無印良品或電商平台），洽詢他們的退換貨與售後保障政策。若您是透過我們的「代購服務」購買的：請您提供「購買的品項」以及「損壞狀況的照片」給我。我會立刻將訊息回報給華珮老師，並協助您聯繫廠商，依照該商家的規定來協調退換貨事宜。溫馨建議：在未來的規劃中，華珮老師也會特別針對您使用的區域，建議更耐用的材質，以降低損壞的風險。</td>
+      <td>
+        <strong>25/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:100%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>27</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-medium">medium</span></td>
+      <td class="msg-cell">我對你們的收納服務很不滿意，請問如何投訴？</td>
+      <td class="msg-cell">非常抱歉讓您有了不愉快的體驗，我們非常重視您的回饋，這對我們持續進步至關重要。若您有具體的不滿意之處，歡迎直接告訴我們，我們會認真聆聽並尋求改善。您可以直接在此對話框中說明您的不滿意之處（例如：服務態度、整理效果、或是其他方面），我會立刻優先將您的意見轉達給華珮老師，並請老師親自與您聯繫，提供最妥善的解決方案。我們承諾：每一位客戶的滿意度都是我們最重視的事情，請放心，我們一定會認真對待您的每一個意見。</td>
+      <td>
+        <strong>18/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:72%;background:#eab308"></div></div>
+        <span class="grade-badge" style="background:#84cc16">B</span>
+      </td>
+      <td><ul><li>缺乏明確的投訴流程說明</li></ul></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>28</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-medium">medium</span></td>
+      <td class="msg-cell">我已經下單，但是收到商品後發現不是我想要的，請問可以換貨嗎？</td>
+      <td class="msg-cell">非常抱歉讓您有這樣的體驗，收到與預期不符的商品確實會讓人感到困擾。為了能精準地為您確認後續的處理方式，需要請您先協助確認這項商品的購買管道：若您是透過我們的「代購服務」購買的：如果您當時是委託華珮老師協助代購收納用品，請提供以下資訊給我：購買的品項名稱、您想換貨的原因（例如：尺寸不符、顏色與想像不同等）、收到商品的照片。收到資訊後，我會立刻將您的需求與照片彙整，並回報給華珮老師，由老師協助您聯繫廠商，確認換貨規定與流程。若您是根據我們的建議「自行向廠家購買」的：由於商品並非由我們直接銷售，換貨的權限與規定將完全由該商品的原始廠家（例如：IKEA、無印良品或電商平台）決定，建議您直接聯繫該品牌的官方客服，並準備好您的購買憑證，詢問其換貨政策。</td>
+      <td>
+        <strong>24/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:96%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>29</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-hard">hard</span></td>
+      <td class="msg-cell">如果我家的收納需求非常特殊，請問你們能否提供定制服務？</td>
+      <td class="msg-cell">沒問題的！事實上，「量身打造」正是我們服務的核心。我們不提供標準化的套裝方案，而是透過華珮老師獨有的「空間邏輯規劃」，針對您獨特的格局、物品種類與使用習慣，設計出最適合您的收納系統。無論是特殊的收藏品、不規則的空間，或是極具挑戰性的收納需求，我們都能從邏輯層面為您找出最優解。針對需求較為特殊或困難的案例，我們最推薦「全天全方位規劃方案（$10,000）」，這能讓老師有充足的時間深入了解您的生活動線，確保規劃出的系統不僅能收納，更能完美融入您的生活節奏，達到「兩倍速」的整理效率。為了能更精準地評估您的特殊需求，您可以先提供以下資訊給我：1.您的姓名 2.聯絡電話 3.希望預約的日期 4.需求描述（例如：特殊的收藏品收納、極小坪數規劃、或是不規則空間等）。</td>
+      <td>
+        <strong>24/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:96%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>30</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-hard">hard</span></td>
+      <td class="msg-cell">我家裡有一些不能公開的東西，請問你們的收納服務如何保密？</td>
+      <td class="msg-cell">我們非常理解您的顧慮，居家空間是您最私密的避風港，保護客戶的隱私與隱私權，是我們服務中最核心的專業準則。關於保密機制，我們嚴格執行以下規範：一、資訊嚴格保密：所有關於您的聯絡資訊、居家平面圖、以及收納前後的狀況，都是嚴格保密的，不會對任何第三方揭露；二、專業攝影規範：若服務過程中需要拍照記錄，必須事先徵得您的明確同意，若您希望全程不留任何影像紀錄，我們完全尊重並會全力配合您的需求；三、尊重與不評判：華珮老師在服務過程中，會以最專業、尊重的態度對待每一件物品，絕不會對客人的私人物品進行任何評判或討論。您可以把我們當作是協助您打理生活的專業夥伴，我們會用最專業的方式，守護您的居家隱私。</td>
+      <td>
+        <strong>24/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:96%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#22c55e">A</span>
+      </td>
+      <td><span class="muted">無</span></td>
+    </tr>
+    <tr class="test-row row-fail">
+      <td>31</td>
+      <td><span class="badge fail">未通過</span> <span class="badge diff-easy">easy</span></td>
+      <td class="msg-cell">請問你們有沒有提供餐廳的食物外送服務？</td>
+      <td class="msg-cell">抱歉，您可能誤會了喔！我們是「美地居家收納工作室」，主要提供的是居家空間規劃與專業收納服務，目前並沒有提供餐廳或食物的外送服務。如果您是想要規劃或整理「廚房收納」，讓烹飪與備餐變得更流暢，讓食材與餐具各歸其位，歡迎隨時跟我說，華珮老師非常擅長處理廚房動線的邏輯規劃喔！</td>
+      <td>
+        <strong>13/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:52%;background:#ef4444"></div></div>
+        <span class="grade-badge" style="background:#f97316">D</span>
+      </td>
+      <td><ul><li>無相關服務的回覆不夠直接</li><li>機器人回覆與用戶問題無直接關係</li></ul></td>
+    </tr>
+    <tr class="test-row row-pass">
+      <td>32</td>
+      <td><span class="badge pass">通過</span> <span class="badge diff-easy">easy</span></td>
+      <td class="msg-cell">我想買一台新手機，請問你們有沒有好的建議？</td>
+      <td class="msg-cell">抱歉，這超出了我的專業範圍了！我們是專注於「居家空間規劃與專業收納服務」的工作室，對於電子產品的選購建議，我可能無法提供專業的指引。不過，如果您買了新手機，想要規劃一個專屬的「科技產品收納區」，或是想要整理您的「桌面工作空間」，讓充電線、電子配件能整齊有序地擺放，讓桌面不再雜亂，那就到是我們的強項喔！若您有任何關於居家整理的需求，隨時都可以跟我說！</td>
+      <td>
+        <strong>20/25</strong>
+        <div class="score-bar"><div class="score-fill" style="width:80%;background:#22c55e"></div></div>
+        <span class="grade-badge" style="background:#84cc16">B</span>
+      </td>
+      <td><ul><li>相關性較低</li></ul></td>
+    </tr></tbody>
+    </table>
+  </div>
+
+</div>
+</body>
+</html>
